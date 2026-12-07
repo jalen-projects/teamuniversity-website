@@ -144,7 +144,7 @@ button, input, select, textarea { font: inherit; }
 .seal {
   position: relative; justify-self: center; align-self: start; z-index: 5;
   width: 176px; height: 176px; margin-top: 6px; margin-bottom: -84px;
-  border-radius: 50%; background: #fff; border: 4px solid var(--gold);
+  border-radius: 50%; background: #fff; border: 4px solid var(--green);
   box-shadow: 0 0 0 3px #fff, 0 10px 24px rgba(0,0,0,.25);
   display: grid; place-items: center;
 }
@@ -152,23 +152,23 @@ button, input, select, textarea { font: inherit; }
 .seal-ring text { font: 700 15.5px var(--head); letter-spacing: 2.6px; fill: var(--blue); text-transform: uppercase; }
 .seal-ring .lo { font-size: 10.5px; letter-spacing: 1.6px; fill: var(--green); }
 .seal img { width: 74px; height: auto; position: relative; top: -2px; }
-/* Two gold comets chase round the seal, just outside its border. */
+/* Two green comets (logo green)  chase round the seal, just outside its border. */
 .seal::before, .seal::after {
   content: ""; position: absolute; inset: -15px; border-radius: 50%; pointer-events: none;
   animation: sealSpin 5s linear infinite;
 }
 .seal::before {
   background: conic-gradient(from 0deg,
-    rgba(255,205,79,.22) 0deg, rgba(255,205,79,.22) 30deg, rgba(246,192,33,.7) 110deg, var(--gold) 160deg, #fff6cf 178deg, rgba(255,205,79,.22) 180deg,
-    rgba(255,205,79,.22) 210deg, rgba(246,192,33,.7) 290deg, var(--gold) 340deg, #fff6cf 358deg, rgba(255,205,79,.22) 360deg);
+    rgba(0,132,61,.18) 0deg, rgba(0,132,61,.18) 30deg, rgba(0,132,61,.7) 110deg, var(--green) 160deg, #d9fbe6 178deg, rgba(0,132,61,.18) 180deg,
+    rgba(0,132,61,.18) 210deg, rgba(0,132,61,.7) 290deg, var(--green) 340deg, #d9fbe6 358deg, rgba(0,132,61,.18) 360deg);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6.5px));
           mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6.5px));
-  filter: drop-shadow(0 0 5px rgba(255, 214, 90, .9));
+  filter: drop-shadow(0 0 5px rgba(30, 170, 90, .85));
 }
 .seal::after { /* the bright heads of the two comets */
   background:
-    radial-gradient(circle at 50% 3.5px, #fff 0 3.5px, rgba(255,226,120,.95) 5px, rgba(255,205,79,0) 13px),
-    radial-gradient(circle at 50% calc(100% - 3.5px), #fff 0 3.5px, rgba(255,226,120,.95) 5px, rgba(255,205,79,0) 13px);
+    radial-gradient(circle at 50% 3.5px, #fff 0 3.5px, rgba(60,200,120,.95) 5px, rgba(0,132,61,0) 13px),
+    radial-gradient(circle at 50% calc(100% - 3.5px), #fff 0 3.5px, rgba(60,200,120,.95) 5px, rgba(0,132,61,0) 13px);
 }
 .seal:hover::before, .seal:hover::after { animation-duration: 2s; }
 @keyframes sealSpin { to { transform: rotate(360deg); } }
