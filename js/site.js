@@ -161,6 +161,68 @@
     clock();
   })();
 
+  /* --- Photo gallery on a news story ---------------------------------------
+     Each tile is a plain link to the larger photograph, so without this the
+     browser simply opens the picture. With it, the picture opens over the page
+     with its caption; arrows, swipe and the keyboard move between them. */
+  (function lightbox() {
+    var links = document.querySelectorAll('.photo-grid a');
+    if (!links.length) { return; }
+    var box = document.createElement('div');
+    box.className = 'lightbox';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-label', 'Photograph');
+    box.innerHTML = '<figure><img alt=""><figcaption></figcaption></figure>' +
+      '<button type="button" class="lb-close" aria-label="Close"><svg><use href="#i-close"/></svg></button>' +
+      '<button type="button" class="lb-prev" aria-label="Previous photograph"><svg><use href="#i-chevron"/></svg></button>' +
+      '<button type="button" class="lb-next" aria-label="Next photograph"><svg><use href="#i-chevron"/></svg></button>';
+    document.body.appendChild(box);
+    var img = box.querySelector('img'), cap = box.querySelector('figcaption');
+    var at = 0, opener = null, x0 = null;
+
+    function show(i) {
+      at = (i + links.length) % links.length;
+      var text = links[at].getAttribute('data-caption') || '';
+      img.src = links[at].getAttribute('href');
+      img.alt = text;
+      cap.innerHTML = '<b>' + (at + 1) + ' / ' + links.length + '</b>';
+      cap.appendChild(document.createTextNode(text));
+    }
+    function open(i) {
+      opener = links[i];
+      show(i);
+      box.classList.add('is-open');
+      document.documentElement.style.overflow = 'hidden';
+      box.querySelector('.lb-close').focus();
+    }
+    function close() {
+      box.classList.remove('is-open');
+      document.documentElement.style.overflow = '';
+      if (opener) { opener.focus(); }
+    }
+    Array.prototype.forEach.call(links, function (a, i) {
+      a.addEventListener('click', function (e) { e.preventDefault(); open(i); });
+    });
+    box.querySelector('.lb-close').addEventListener('click', close);
+    box.querySelector('.lb-prev').addEventListener('click', function () { show(at - 1); });
+    box.querySelector('.lb-next').addEventListener('click', function () { show(at + 1); });
+    box.addEventListener('click', function (e) { if (e.target === box) { close(); } });
+    document.addEventListener('keydown', function (e) {
+      if (!box.classList.contains('is-open')) { return; }
+      if (e.key === 'Escape') { close(); }
+      else if (e.key === 'ArrowLeft') { show(at - 1); }
+      else if (e.key === 'ArrowRight') { show(at + 1); }
+    });
+    box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (x0 === null) { return; }
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) { show(dx < 0 ? at + 1 : at - 1); }
+      x0 = null;
+    });
+  })();
+
   /* --- Counting figures ----------------------------------------------------- */
   (function counters() {
     var nums = document.querySelectorAll('[data-count]');

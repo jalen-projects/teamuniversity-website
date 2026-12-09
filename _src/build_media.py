@@ -28,7 +28,7 @@ import os
 import shutil
 import sys
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageStat
 
 SOURCE = r"C:\Users\MBABAZI VERONICA\Desktop\DESIGNS"
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +81,28 @@ PHOTOS = [
     (r"TEAM\web-2026\conf-ai.jpg", "conf-ai", "teamuniversity.ac.ug photo library"),
 ]
 
+# 17th Graduation, 27 November 2026 — the university photographer's set as
+# shared on WhatsApp. The three hero photographs get every width; the rest are
+# gallery pictures on the news story and only ever need a phone-sized copy and
+# one for the enlarged view, so they stop at 1000px.
+GRAD17 = r"TEAM\17TH GRADUATION"
+GALLERY_WIDTHS = [640, 1000]
+GRAD17_PHOTOS = [
+    # (source file, output stem, widths)
+    ("WhatsApp Image 2026-11-27 at 12.29.38.jpeg", "grad17-high-table", WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.37.jpeg", "grad17-procession", WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.37 (1).jpeg", "grad17-academics", WIDTHS),
+    ("PROFESSOR. TARSIS BAZANA KABWEGYERE.jpeg", "grad17-chancellor", GALLERY_WIDTHS),
+    ("Dr.E.James Ssegawa_Academic Registrar.jpeg", "grad17-registrar", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.34 (1).jpeg", "grad17-address", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.35.jpeg", "grad17-stage", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.40.jpeg", "grad17-seated", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.34.jpeg", "grad17-lectern", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.39 (1).jpeg", "grad17-speaker", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.29.39 (2).jpeg", "grad17-clergy", GALLERY_WIDTHS),
+    ("WhatsApp Image 2026-11-27 at 12.36.51.jpeg", "grad17-graduate", GALLERY_WIDTHS),
+]
+
 # Only what is small enough to autoplay behind a hero without costing a
 # visitor their bundle. A 65 MB clip is not a background, it is a download.
 VIDEOS = [
@@ -97,17 +119,33 @@ def ensure(path):
     os.makedirs(path, exist_ok=True)
 
 
-def process_photo(source, stem, note):
+def trim_blank_top(image):
+    """Cut away a burnt-out white band across the top of a photograph (a
+    sunlit tent roof, overexposed sky). On a page it reads as a gap, not as
+    part of the picture."""
+    grey = image.convert("L")
+    top = 0
+    for y in range(0, image.height // 3, 4):
+        if ImageStat.Stat(grey.crop((0, y, image.width, y + 4))).mean[0] < 240:
+            break
+        top = y + 4
+    return image.crop((0, top, image.width, image.height)) if top else image
+
+
+def process_photo(source, stem, note, widths=None, trim=False):
     """One photograph at every width the page can ask for, JPEG and WebP."""
+    widths = widths or WIDTHS
     if not os.path.exists(source):
         return f"  ! missing: {source}"
     with Image.open(source) as original:
         original = original.convert("RGB")
+        if trim:
+            original = trim_blank_top(original)
         made = []
-        for width in WIDTHS:
+        for width in widths:
             # Never upscale. Blowing a 1000px photo up to 1920 adds bytes and
             # softness and not one pixel of detail.
-            if original.width < width and width != WIDTHS[0]:
+            if original.width < width and width != widths[0]:
                 continue
             height = round(original.height * width / original.width)
             resized = original.resize((width, height), Image.LANCZOS)
@@ -137,12 +175,22 @@ def process_video(source, name, budget_mb):
     return f"  {name}: {size:.1f} MB"
 
 
+def grad17_only():
+    """Just the 17th Graduation set, without re-encoding every older photo."""
+    ensure(IMG)
+    for name, stem, widths in GRAD17_PHOTOS:
+        print(process_photo(os.path.join(SOURCE, GRAD17, name), stem, "17th graduation", widths, trim=True))
+
+
 def main():
     ensure(IMG)
     ensure(VIDEO)
     print("Photographs")
     for relative, stem, note in PHOTOS:
         print(process_photo(os.path.join(SOURCE, relative), stem, note))
+    print("17th Graduation")
+    for name, stem, widths in GRAD17_PHOTOS:
+        print(process_photo(os.path.join(SOURCE, GRAD17, name), stem, "17th graduation", widths, trim=True))
     print("Video")
     for relative, name, budget in VIDEOS:
         print(process_video(os.path.join(SOURCE, relative), name, budget))
@@ -150,4 +198,4 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(grad17_only() if "--grad17" in sys.argv else main())

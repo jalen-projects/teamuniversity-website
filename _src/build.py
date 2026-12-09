@@ -22,6 +22,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # to teamuniversity.ac.ug, change this one line and rebuild.
 SITE = "https://jalen-projects.github.io/teamuniversity-website"
 OG_IMAGE = "img/og-share.jpg"   # 1200x630, made by build_share.py; rename it when it changes
+OG_ALT = "Team University crest over graduands celebrating, with the motto Empower for Generations"
+# A news story can carry its own card: give its PAGES entry og_image (also
+# 1200x630, under 300 KB), og_image_alt and og_type="article".
 import shell
 from shell import PORTAL, APPLY, ELEARN, ELIB
 
@@ -52,7 +55,7 @@ SHELL = """<!DOCTYPE html>
 <link rel="canonical" href="{site}/{page}">
 <meta name="theme-color" content="#0b55a6">
 
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:site_name" content="Team University">
 <meta property="og:title" content="{og_title}">
 <meta property="og:description" content="{description}">
@@ -61,7 +64,7 @@ SHELL = """<!DOCTYPE html>
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Team University crest over graduands celebrating, with the motto Empower for Generations">
+<meta property="og:image:alt" content="{og_image_alt}">
 <meta property="og:locale" content="en_UG">
 <meta property="og:url" content="{site}/{page}">
 <meta name="twitter:card" content="summary_large_image">
@@ -203,7 +206,9 @@ def render():
             description=spec["description"],
             page="" if name == "index.html" else name,
             site=SITE,
-            og_image=OG_IMAGE,
+            og_image=spec.get("og_image", OG_IMAGE),
+            og_type=spec.get("og_type", "website"),
+            og_image_alt=spec.get("og_image_alt", OG_ALT),
             sprite=SPRITE.strip(),
             topbar=shell.topbar(),
             masthead=shell.masthead(name),

@@ -29,7 +29,28 @@ def cover(img, w, h, focus_y=0.4):
     return img.crop((x, y, x + w, y + h))
 
 
-def main(photo, rc_path, pop_path):
+SITE_LINES = ("TEAM UNIVERSITY", "EMPOWER FOR GENERATIONS",
+              "Mengo, Kampala  ·  Six faculties and schools  ·  Day, evening, weekend and distance",
+              "Applications open for the February 2027 intake")
+
+# News stories get their own card: same layout, their own words.
+#   python _src/build_share.py --news <RobotoCondensed[wght].ttf> <Poppins-Medium.ttf>
+GRAD17 = "C:/Users/MBABAZI VERONICA/Desktop/DESIGNS/TEAM/17TH GRADUATION"
+NEWS_CARDS = [
+    (GRAD17 + "/WhatsApp Image 2026-11-27 at 12.29.38.jpeg",
+     "og-17th-graduation.jpg",
+     ("17TH GRADUATION", "TEAM UNIVERSITY  ·  27 NOVEMBER 2026",
+      "Pope Paul VI Memorial Hotel, Ndeeba, Kampala",
+      "More than 2,000 graduates receive their awards")),
+    (os.path.join(ROOT, "img", "building-sky-1920.jpg"),
+     "og-uhpab-assessment-centre.jpg",
+     ("TEAM UNIVERSITY", "HEALTH SCIENCES  ·  DECEMBER 2026",
+      "Uganda Health Professions Assessment Board",
+      "Approved as an assessment centre for health students")),
+]
+
+
+def main(photo, rc_path, pop_path, out_name="og-share.jpg", lines=SITE_LINES):
     card = cover(Image.open(photo).convert("RGB"), W, H)
 
     # Navy wash: light at the top so the photo reads, deep at the bottom for text.
@@ -72,12 +93,11 @@ def main(photo, rc_path, pop_path):
             d.text(((W - d.textlength(text, font=f)) / 2, y), text, font=f, fill=fill)
 
     d = ImageDraw.Draw(card)
-    centred("TEAM UNIVERSITY", font(rc_path, 86, b"Bold"), 300, (255, 255, 255), spacing=3)
-    centred("EMPOWER FOR GENERATIONS", font(rc_path, 30, b"SemiBold"), 400, (255, 205, 79), spacing=6)
-    centred("Mengo, Kampala  ·  Six faculties and schools  ·  Day, evening, weekend and distance",
-            font(pop_path, 23), 463, (235, 241, 250))
-    centred("Applications open for the February 2027 intake",
-            font(rc_path, 30, b"Bold"), 514, (255, 255, 255))
+    title, kicker, detail, line = lines
+    centred(title, font(rc_path, 86, b"Bold"), 300, (255, 255, 255), spacing=3)
+    centred(kicker, font(rc_path, 30, b"SemiBold"), 400, (255, 205, 79), spacing=6)
+    centred(detail, font(pop_path, 23), 463, (235, 241, 250))
+    centred(line, font(rc_path, 30, b"Bold"), 514, (255, 255, 255))
 
     # The ribbon along the bottom edge, in the crest colours.
     rib = Image.new("RGBA", (W + 60, 22), (255, 255, 255, 255))
@@ -90,10 +110,14 @@ def main(photo, rc_path, pop_path):
         k += 1
     card.alpha_composite(rib.crop((0, 0, W, 22)), (0, H - 22))
 
-    out = os.path.join(ROOT, "img", "og-share.jpg")
+    out = os.path.join(ROOT, "img", out_name)
     card.convert("RGB").save(out, "JPEG", quality=84, optimize=True, progressive=True)
     print(out, os.path.getsize(out) // 1024, "KB")
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    if sys.argv[1] == "--news":
+        for photo, name, words in NEWS_CARDS:
+            main(photo, sys.argv[2], sys.argv[3], name, words)
+    else:
+        main(*sys.argv[1:4])

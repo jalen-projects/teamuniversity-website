@@ -38,7 +38,15 @@ def pic(stem, alt, sizes="100vw", eager=False):
 
 
 # ---------------------------------------------------------------- 1. HERO --
+G17 = "news-17th-graduation.html"
+UHPAB = "news-uhpab-assessment-centre.html"
+
 SLIDES = [
+    # 17th Graduation, 27 November 2026 (the university photographer's set).
+    ("grad17-high-table", "The mace before the high table at Team University's 17th Graduation, under the 17th Graduation banner",
+     "The 17th Graduation &middot; 27 November 2026 &mdash; more than 2,000 graduates received "
+     "master&rsquo;s degrees, bachelor&rsquo;s degrees, diplomas and certificates.",
+     G17, "Read the story"),
     ("hero-graduands", "Team University graduands celebrating on graduation day",
      "Congratulations to our graduands &mdash; the 16th Graduation Ceremony, held under the theme "
      "&ldquo;Competency-Based Education and Training for Transformative Education.&rdquo;",
@@ -46,9 +54,15 @@ SLIDES = [
     ("building-sky", "The Team University building at Wood House, Mengo, under a blue sky",
      "Our campus at Wood House, Mengo &mdash; on Kabaka A&rsquo;njagala Road, a short ride from Kampala city centre.",
      "contact.html#find", "Find us"),
+    ("grad17-procession", "The academic procession on the red carpet at the 17th Graduation, with the band playing alongside",
+     "The academic procession opens the 17th Graduation Ceremony, Friday 27 November 2026.",
+     G17 + "#gallery", "See the photographs"),
     ("ceremony-mace", "The university mace carried in the graduation procession",
      "Applications are open for the February 2027 intake &mdash; study by day, in the evening, at weekends or by distance.",
      APPLY, "Apply Online"),
+    ("grad17-academics", "Senior academic staff of Team University standing in their gowns at the 17th Graduation",
+     "Health students are sitting their December 2026 national assessments at Team University, now an approved UHPAB assessment centre.",
+     UHPAB, "Read more"),
     ("grads-walk", "Four Team University graduates walking together in their gowns",
      "Twenty-five years of TEAM &mdash; the Silver Jubilee and the launch of the Team University Alumni Association.",
      "news.html#jubilee", "Read the story"),
@@ -58,12 +72,17 @@ SLIDES = [
 ]
 
 
+# Where a photograph's faces sit high in the frame, keep them in the hero's
+# wide crop (CSS object-position). Anything not listed is centred.
+FOCUS = {"grad17-academics": "50% 12%"}
+
 TONES = ["blue", "green", "navy"]   # the caption plate changes colour with each photo
 
 
 def hero():
     slides = "".join(
-        f'<div class="slide{" is-on" if i == 0 else ""}">{pic(stem, alt, eager=(i == 0))}</div>'
+        f'<div class="slide{" is-on" if i == 0 else ""}"'
+        f'{(' style="--focus: ' + FOCUS[stem] + '"') if stem in FOCUS else ""}>{pic(stem, alt, eager=(i == 0))}</div>'
         for i, (stem, alt, *_r) in enumerate(SLIDES))
     caps = "".join(
         f'<p class="cap{" is-on" if i == 0 else ""}">{text} <a href="{href}">{link}</a></p>'
@@ -90,15 +109,15 @@ NOTICES = [
     ("OPEN", "", True, "Admissions", True,
      "Applications are open for the February 2027 intake",
      "admissions.html#intakes", "Prospective students &bull; Parents and guardians"),
+    ("08", "Dec 26", False, "Health Sciences", True,
+     "UHPAB approves Team University as an assessment centre for health students",
+     UHPAB, "Health Sciences students &bull; Applicants"),
+    ("27", "Nov 26", False, "Graduation", True,
+     "The 17th Graduation: more than 2,000 graduates receive their awards",
+     G17, "Graduates &bull; Parents and guardians &bull; Alumni"),
     ("01", "Oct 26", False, "Call for papers", False,
      "International Conference on AI and the Transformation of Education Systems, 10&ndash;11 December 2026",
      "research.html#conference", "Researchers &bull; Academic staff &bull; Graduate students"),
-    ("30", "May 26", False, "Graduation", False,
-     "The 16th Graduation Ceremony of Team University",
-     "news.html#graduation-16", "Graduands &bull; Parents and guardians"),
-    ("21", "Nov 25", False, "Alumni", False,
-     "Silver Jubilee: launch of the Team University Alumni Association",
-     "news.html#jubilee", "Alumni &bull; Convocation"),
 ]
 
 
@@ -235,6 +254,12 @@ def unique():
 
 # ---------------------------------------------------------------- 5. NEWS --
 NEWS = [
+    ("grad17-procession", "The academic procession at Team University's 17th Graduation",
+     "More than 2,000 graduates receive their awards at Team University's 17th Graduation",
+     "27 November 2026", G17),
+    ("classroom", "Team University students seated in a classroom",
+     "UHPAB approves Team University as an assessment centre for its health students",
+     "8 December 2026", UHPAB),
     ("graduands-smile", "Two Team University graduates smiling in their gowns",
      "Team University holds its 16th Graduation Ceremony under the theme of competency-based education",
      "30 May 2026", "news.html#graduation-16"),
@@ -244,12 +269,6 @@ NEWS = [
     ("grads-walk", "Graduates walking together at Team University",
      "Twenty-five years of TEAM, and the launch of the university's first Alumni Association",
      "21 November 2025", "news.html#jubilee"),
-    ("students-building", "Students gathered outside the Team University building",
-     "Studying with Team University in South Sudan, through Destiny University College, Juba",
-     "Partnerships", "news.html#juba"),
-    ("students-audience", "Students listening during an event at Team University",
-     "Applications open for the February 2027 intake across all six faculties",
-     "November 2026", "news.html#intake"),
 ]
 
 
@@ -284,10 +303,10 @@ EVENTS = [
      "Thinking of joining in February? Come and see the campus, meet the admissions office and talk through programmes, entry requirements and fees.",
      "Monday to Friday", "Office hours", "Admissions Office, Wood House Mengo",
      "contact.html"),
-    ("17th Graduation Ceremony",
-     "Graduation notices, clearance deadlines and the graduation list will be published on the notice board as soon as the date is confirmed.",
-     "Date to be announced", "", "Team University, Kampala",
-     "news.html"),
+    ("UHPAB assessments, December 2026 series",
+     "Health Sciences students are sitting their national board assessments at the university's own approved assessment centre.",
+     "From 7 December 2026", "", "Team University, Kampala",
+     UHPAB),
 ]
 
 

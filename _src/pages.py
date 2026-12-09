@@ -13,6 +13,7 @@ import catalogue as cat
 import media
 import faculties
 import home
+import news_stories
 
 # The faculty table is generated from the university's own catalogue, so it
 # cannot say "four faculties" while the registry holds six.
@@ -715,16 +716,46 @@ NEWS = page_body(
            alt="Graduation day at Team University"),
     sidenav("News", [
         ("news.html", "All news", True),
+        ("news-17th-graduation.html", "The 17th Graduation", False),
+        ("news-uhpab-assessment-centre.html", "UHPAB assessment centre", False),
         ("admissions.html", "Admissions notices", False),
         ("academics.html", "Academic calendar", False),
     ]),
     """<h2>Latest</h2>
-<!-- The first two items come from the University's own 15th Graduation
+<!-- The 17th Graduation and UHPAB items have full stories of their own
+     (_src/news_stories.py), sourced from the press coverage credited there.
+     The 16th Graduation and Jubilee items come from the University's own 15th Graduation
      ceremony book, 28 November 2025. Everything stated in them is printed
      there; nothing has been added. Photographs of the Alumni Association
      launch and of the Juba campus are still to be supplied. -->
 
 <div class="news-list">
+  <article class="news-item" id="uhpab">
+    {UHPAB_PIC}
+    <div>
+      <p class="news-date">Health Sciences &middot; 8 December 2026</p>
+      <h3><a href="news-uhpab-assessment-centre.html">UHPAB approves Team University as an assessment centre for health students</a></h3>
+      <p>The Uganda Health Professions Assessment Board has accepted the university&rsquo;s
+         request for an assessment centre at Team University, starting with the December
+         2026 series. Health students began sitting their national assessments at the
+         university on Monday 7 December.</p>
+      <p><a href="news-uhpab-assessment-centre.html">Read the full story</a></p>
+    </div>
+  </article>
+
+  <article class="news-item" id="graduation-17">
+    {G17_PIC}
+    <div>
+      <p class="news-date">Graduation &middot; 27 November 2026</p>
+      <h3><a href="news-17th-graduation.html">More than 2,000 graduates receive their awards at the 17th Graduation</a></h3>
+      <p>Team University held its 17th Graduation Ceremony at the Pope Paul VI Memorial
+         Hotel, Ndeeba, presided over by the Chancellor, Prof. Tarsis Bazana Kabwegyere.
+         The chief guest told the graduates that a certificate is a passport to
+         opportunities, not the final destination.</p>
+      <p><a href="news-17th-graduation.html">Read the full story and see the photographs</a></p>
+    </div>
+  </article>
+
   <article class="news-item" id="graduation-16">
     {GRAD_PIC}
     <div>
@@ -851,7 +882,7 @@ NEWS = page_body(
      takes a date, a heading, a short summary and an optional photograph &mdash;
      send them to the communications office and they will be added.</p>
 </div>
-""".replace("{GRAD_PIC}", media.picture("graduands-smile", "Two Team University graduates smiling in their gowns", sizes="260px")).replace("{CONF_PIC}", media.picture("conf-ai", "Call for papers poster for the AI in Education conference", sizes="260px")),
+""".replace("{UHPAB_PIC}", media.picture("classroom", "Team University students seated in a classroom", sizes="260px")).replace("{G17_PIC}", media.picture("grad17-procession", "The academic procession at the 17th Graduation", sizes="260px")).replace("{GRAD_PIC}", media.picture("graduands-smile", "Two Team University graduates smiling in their gowns", sizes="260px")).replace("{CONF_PIC}", media.picture("conf-ai", "Call for papers poster for the AI in Education conference", sizes="260px")),
     related([
         ("admissions.html", "Admissions"),
         ("about.html", "About the university"),
@@ -1108,7 +1139,7 @@ PAGES = {
         og_title="Team University Kampala",
         description="Team University is a Kampala university offering 99 programmes across six faculties on day, evening, weekend and distance schedules. Applications are open for the February 2027 intake.",
         body=home.body(),
-        preload='<link rel="preload" as="image" href="img/hero-graduands-1400.webp">\n',
+        preload='<link rel="preload" as="image" href="img/grad17-high-table-1400.webp">\n',
         jsonld=JSONLD_HOME,
     ),
     "about.html": dict(
@@ -1182,6 +1213,9 @@ PAGES = {
 # The six faculty pages and the full programme list are generated from the
 # university%s own catalogue, so they cannot drift from the registry.
 PAGES.update(faculties.specs())
+
+# News stories with a page of their own (news_stories.py).
+PAGES.update(news_stories.specs())
 
 # A page for the address that does not exist. Most hosts serve /404.html for a
 # miss automatically (Apache ErrorDocument, cPanel, Netlify, GitHub Pages); on

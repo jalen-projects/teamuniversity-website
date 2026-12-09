@@ -45,6 +45,12 @@ to print anywhere.
 - Video hero, with the poster served instead below 700px.
 - The 50% August scholarship on the home page, the admissions page, all six
   faculty pages and the news page.
+- News stories with their own pages (`_src/news_stories.py`): the 17th
+  Graduation (27 Nov 2026, with a photo gallery) and the UHPAB assessment
+  centre approval (Dec 2026). Each has its own link-preview card
+  (`python _src/build_share.py --news <RobotoCondensed.ttf> <Poppins-Medium.ttf>`);
+  the 17th Graduation photographs are processed with
+  `python _src/build_media.py --grad17`.
 - `_src/check.py` — broken links, missing images, duplicate ids, dead anchors,
   images with no alt. Run it before every deploy; it exits non-zero on failure.
 
